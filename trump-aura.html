@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRUMP AURA CARDS — Ultra Rare Collector Series</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700;
+    --gold-dark: #B8860B;
+    --gold-light: #FFF8DC;
+    --bg: #050200;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--gold-light);
+    font-family: 'EB Garamond', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  canvas#particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HERO */
+  #hero {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 80px 20px 60px;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,165,0,0.12), transparent);
+    border-bottom: 1px solid rgba(255,215,0,0.1);
+  }
+  .hero-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 11px; letter-spacing: 8px;
+    color: var(--gold-dark);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    animation: fadeDown 0.8s ease both;
+  }
+  h1.site-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(32px, 8vw, 80px);
+    font-weight: 900; line-height: 1.1;
+    background: linear-gradient(180deg, #FFF8DC 0%, #FFD700 40%, #B8860B 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 40px rgba(255,215,0,0.4));
+    margin-bottom: 16px;
+    animation: fadeDown 0.8s 0.15s ease both;
+  }
+  .hero-sub {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(10px, 2vw, 13px); letter-spacing: 5px;
+    color: rgba(255,215,0,0.5); text-transform: uppercase;
+    margin-bottom: 40px;
+    animation: fadeDown 0.8s 0.3s ease both;
+  }
+  .live-score {
+    display: inline-flex; align-items: center; gap: 14px;
+    background: rgba(255,215,0,0.06);
+    border: 1px solid rgba(255,215,0,0.25);
+    border-radius: 6px; padding: 12px 28px;
+    animation: fadeDown 0.8s 0.45s ease both;
+  }
+  .live-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #FFD700;
+    animation: blink 1s ease-in-out infinite;
+  }
+  .live-text {
+    font-family: 'Cinzel', serif;
+    font-size: 12px; letter-spacing: 3px; color: var(--gold);
+  }
+  #global-score { font-weight: 700; color: #FFF8DC; }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+  @keyframes fadeDown {
+    from { opacity:0; transform:translateY(-20px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  @keyframes cardIn {
+    from { opacity:0; transform:translateY(30px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  @keyframes pulse {
+    0%,100%{ opacity:0.5; transform:translate(-50%,-50%) scale(1); }
+    50%    { opacity:1;   transform:translate(-50%,-50%) scale(1.12); }
+  }
+
+  /* CARDS SECTION */
+  #cards-section {
+    position: relative; z-index: 1;
+    padding: 60px 20px 80px;
+    max-width: 1300px; margin: 0 auto;
+  }
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px; letter-spacing: 6px;
+    color: var(--gold-dark); text-transform: uppercase;
+    text-align: center; margin-bottom: 40px;
+  }
+  #card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 26px;
+  }
+
+  /* CARD */
+  .aura-card {
+    background: linear-gradient(145deg, #160b00, #0d0600, #160b00);
+    border-radius: 16px; padding: 32px 26px;
+    position: relative; overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    animation: cardIn 0.6s ease both;
+  }
+  .aura-card:hover { transform: translateY(-6px) scale(1.02); }
+  .aura-card::after {
+    content: '';
+    position: absolute; top:-50%; left:-60%;
+    width:40%; height:200%;
+    background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.05) 50%, transparent 60%);
+    transform: skewX(-10deg);
+    transition: left 0.5s ease;
+  }
+  .aura-card:hover::after { left: 130%; }
+
+  .card-tier-badge {
+    position: absolute; top:14px; right:14px;
+    padding: 3px 10px; border-radius: 4px;
+    font-family: 'Cinzel', serif; font-size: 8px;
+    font-weight: 700; letter-spacing: 2px; color: #000;
+  }
+  .card-number {
+    position: absolute; top:14px; left:14px;
+    font-family: 'Cinzel', serif; font-size: 9px;
+    letter-spacing: 2px; color: rgba(255,215,0,0.3);
+  }
+  .card-aura-icon {
+    text-align: center; margin: 18px 0 16px;
+    position: relative; height: 80px; line-height: 80px;
+  }
+  .icon-ring {
+    position: absolute; top:50%; left:50%;
+    border-radius: 50%; border: 1px solid;
+    transform: translate(-50%,-50%);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .icon-emoji {
+    font-size: 44px; position: relative; z-index: 2;
+    display: block;
+  }
+  .card-aura-label {
+    text-align: center; font-family: 'Cinzel', serif;
+    font-size: 10px; letter-spacing: 5px;
+    margin-bottom: 4px; text-transform: uppercase;
+  }
+  .card-stars {
+    text-align: center; font-size: 13px;
+    margin-bottom: 4px; letter-spacing: 3px;
+  }
+  .card-divider {
+    width: 50px; height: 1px;
+    margin: 0 auto 18px;
+  }
+  .card-quote {
+    font-size: 15px; font-style: italic;
+    line-height: 1.75; color: #EDD9A3;
+    margin-bottom: 10px; text-align: center;
+  }
+  .card-context {
+    text-align: center; font-family: 'Cinzel', serif;
+    font-size: 9px; letter-spacing: 2px;
+    color: rgba(255,215,0,0.3); text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .card-stats {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px; margin-bottom: 14px;
+  }
+  .stat-box {
+    background: rgba(255,215,0,0.04);
+    border: 1px solid rgba(255,215,0,0.08);
+    border-radius: 4px; padding: 8px 4px; text-align: center;
+  }
+  .stat-val {
+    font-family: 'Cinzel', serif; font-size: 14px;
+    font-weight: 700; display: block; margin-bottom: 3px;
+  }
+  .stat-lbl {
+    font-size: 7px; letter-spacing: 1.5px;
+    color: rgba(255,215,0,0.3); text-transform: uppercase;
+    font-family: 'Cinzel', serif;
+  }
+  .card-score-bar {
+    height: 3px; border-radius: 2px;
+    background: rgba(255,255,255,0.06);
+    overflow: hidden; margin-bottom: 14px;
+  }
+  .card-score-fill {
+    height: 100%; border-radius: 2px;
+    width: 0%; transition: width 1.2s ease;
+  }
+  .card-cta {
+    text-align: center; font-family: 'Cinzel', serif;
+    font-size: 9px; letter-spacing: 3px;
+    color: rgba(255,215,0,0.25); text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .aura-card:hover .card-cta { color: rgba(255,215,0,0.7); }
+
+  /* LEADERBOARD */
+  #leaderboard {
+    position: relative; z-index: 1;
+    max-width: 700px; margin: 0 auto 80px; padding: 0 20px;
+  }
+  .lb-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(18px,4vw,28px); text-align: center;
+    color: var(--gold); margin-bottom: 6px; letter-spacing: 3px;
+  }
+  .lb-sub {
+    font-family: 'Cinzel', serif; font-size: 9px;
+    letter-spacing: 4px; color: var(--gold-dark);
+    text-align: center; text-transform: uppercase; margin-bottom: 32px;
+  }
+  .lb-row {
+    display: flex; align-items: center; gap: 16px;
+    padding: 14px 20px; margin-bottom: 8px;
+    background: rgba(255,215,0,0.03);
+    border: 1px solid rgba(255,215,0,0.1);
+    border-radius: 8px;
+    transition: background 0.2s, border-color 0.2s;
+    animation: cardIn 0.5s ease both;
+  }
+  .lb-row:hover { background: rgba(255,215,0,0.07); border-color: rgba(255,215,0,0.25); }
+  .lb-rank { font-family:'Cinzel',serif; font-size:18px; font-weight:700; min-width:36px; text-align:center; }
+  .lb-name { flex:1; font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px; color:var(--gold-light); text-transform:uppercase; }
+  .lb-pill { font-family:'Cinzel',serif; font-size:8px; letter-spacing:2px; padding:3px 8px; border-radius:3px; color:#000; font-weight:700; }
+  .lb-score { font-family:'Cinzel',serif; font-size:14px; font-weight:700; color:var(--gold); min-width:90px; text-align:right; }
+
+  /* FOOTER */
+  footer {
+    position: relative; z-index:1; text-align:center;
+    padding: 40px 20px;
+    border-top: 1px solid rgba(255,215,0,0.08);
+  }
+  .footer-logo { font-family:'Cinzel Decorative',serif; font-size:14px; color:var(--gold-dark); letter-spacing:4px; margin-bottom:10px; }
+  .footer-copy { font-size:11px; color:rgba(255,215,0,0.2); letter-spacing:2px; font-family:'Cinzel',serif; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom:30px; right:30px;
+    background: linear-gradient(135deg,#1a0e00,#0d0700);
+    border: 1px solid var(--gold); border-radius:8px;
+    padding: 14px 22px;
+    font-family:'Cinzel',serif; font-size:11px; letter-spacing:2px; color:var(--gold);
+    box-shadow: 0 0 30px rgba(255,215,0,0.3);
+    z-index:1000;
+    transform: translateY(80px); opacity:0;
+    transition: all 0.3s ease;
+    pointer-events:none; max-width:280px;
+  }
+  #toast.show { transform:translateY(0); opacity:1; }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<section id="hero">
+  <div class="hero-eyebrow">🇺🇸 Limited Edition · Ultra Rare Collector Series 🇺🇸</div>
+  <h1 class="site-title">TRUMP AURA<br>CARDS</h1>
+  <div class="hero-sub">Sigma Energy · Certified Tremendous · Maximum Winning</div>
+  <div class="live-score">
+    <div class="live-dot"></div>
+    <div class="live-text">GLOBAL AURA SCORE: <span id="global-score">0</span></div>
+  </div>
+</section>
+
+<section id="cards-section">
+  <div class="section-label">◈ &nbsp; Tap a card to absorb its aura &nbsp; ◈</div>
+  <div id="card-grid"></div>
+</section>
+
+<section id="leaderboard">
+  <h2 class="lb-title">AURA LEADERBOARD</h2>
+  <div class="lb-sub">Most absorbed cards this session</div>
+  <div id="lb-list"></div>
+</section>
+
+<footer>
+  <div class="footer-logo">TRUMP AURA CARDS</div>
+  <div class="footer-copy">© 2025 Satirical Meme Collector Series · All Aura Reserved</div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+const TIERS = {
+  OMEGA:     { label:'OMEGA SIGMA',    color:'#FFD700', glow:'#FFD700', bg:'linear-gradient(135deg,#FFD700,#FFA500)', score:9999, icon:'👑', stars:5 },
+  LEGENDARY: { label:'GOLDEN ALPHA',   color:'#FFA500', glow:'#FF8C00', bg:'linear-gradient(135deg,#FFA500,#FF6600)', score:7777, icon:'🦁', stars:4 },
+  EPIC:      { label:'DEAL MAKER',     color:'#C0392B', glow:'#E74C3C', bg:'linear-gradient(135deg,#C0392B,#922B21)', score:5555, icon:'💰', stars:3 },
+  RARE:      { label:'TREMENDOUS',     color:'#8B6914', glow:'#B8860B', bg:'linear-gradient(135deg,#8B6914,#5D4E0A)', score:3333, icon:'🔥', stars:2 },
+  UNCOMMON:  { label:'WINNING ENERGY', color:'#4A7A41', glow:'#5D8A58', bg:'linear-gradient(135deg,#4A7A41,#2E4128)', score:1111, icon:'⚡', stars:1 },
+};
+
+const CARDS = [
+  { tier:'OMEGA',     quote:"I alone can fix it.",                                                     context:"Republican National Convention, 2016",  stats:{conf:100,deals:'∞',  win:'MAX'}, bar:100 },
+  { tier:'OMEGA',     quote:"I have the best words.",                                                  context:"Campaign Rally, 2015",                 stats:{conf:99, deals:999,  win:'YES'}, bar:98  },
+  { tier:'OMEGA',     quote:"No one reads the Bible more than me.",                                    context:"Iowa Rally, 2015",                     stats:{conf:99, deals:'∞',  win:'GOD'}, bar:96  },
+  { tier:'LEGENDARY', quote:"Nobody knows more about taxes than me, maybe in the history of the world.",context:"Press Conference, 2016",              stats:{conf:97, deals:888,  win:'BIG'}, bar:90  },
+  { tier:'LEGENDARY', quote:"Part of the beauty of me is that I'm very rich.",                         context:"Good Morning America, 2011",           stats:{conf:96, deals:777,  win:'YES'}, bar:86  },
+  { tier:'LEGENDARY', quote:"I will be the greatest jobs president that God ever created.",            context:"Presidential Announcement, 2015",       stats:{conf:94, deals:800,  win:'GRE'}, bar:88  },
+  { tier:'EPIC',      quote:"I'm really rich.",                                                        context:"Presidential Announcement, 2015",       stats:{conf:90, deals:666,  win:'YEP'}, bar:76  },
+  { tier:'EPIC',      quote:"I think I am actually humble. Much more humble than you'd understand.",   context:"60 Minutes, 2015",                     stats:{conf:88, deals:555,  win:'SUR'}, bar:70  },
+  { tier:'RARE',      quote:"Sorry losers and haters, but my IQ is one of the highest.",              context:"Twitter, 2013",                         stats:{conf:85, deals:444,  win:'OBV'}, bar:60  },
+  { tier:'RARE',      quote:"I've always been great at sports. I was always the best athlete.",        context:"Various Interviews",                   stats:{conf:82, deals:333,  win:'ABS'}, bar:55  },
+  { tier:'UNCOMMON',  quote:"I know words. I have the best vocabulary.",                               context:"Campaign Rally, South Carolina, 2016",  stats:{conf:78, deals:222,  win:'DEF'}, bar:45  },
+  { tier:'UNCOMMON',  quote:"Everything I do is a tremendous success, it's true.",                     context:"Various Rallies",                       stats:{conf:75, deals:111,  win:'YAH'}, bar:40  },
+];
+
+let globalScore = 0;
+let clickCounts = {};
+let lbData = {};
+
+// ─── CANVAS PARTICLES ───
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let pts = [];
+
+function resizeCanvas() { canvas.width = innerWidth; canvas.height = innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+for (let i = 0; i < 45; i++) {
+  pts.push({ x: Math.random()*innerWidth, y: Math.random()*innerHeight,
+    r: 1+Math.random()*2.5, speed: 0.25+Math.random()*0.7,
+    op: 0.2+Math.random()*0.5, hue: 30+Math.random()*30,
+    burst:false });
+}
+
+(function loop() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  pts.forEach((p,i) => {
+    if (p.burst) {
+      p.x += p.vx; p.y += p.vy;
+      p.vy += 0.1; p.op -= 0.02; p.life--;
+      if (p.life <= 0) { pts.splice(i,1); return; }
+    } else {
+      p.y -= p.speed; p.op -= 0.001;
+      if (p.y < -10 || p.op <= 0) {
+        p.x = Math.random()*canvas.width;
+        p.y = canvas.height + 10;
+        p.op = 0.3+Math.random()*0.5;
+      }
+    }
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fillStyle = `hsla(${p.hue},100%,60%,${Math.max(0,p.op)})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(loop);
+})();
+
+// ─── BUILD CARDS ───
+function buildCards() {
+  const grid = document.getElementById('card-grid');
+  CARDS.forEach((card, i) => {
+    const t = TIERS[card.tier];
+    const stars = '★'.repeat(t.stars)+'☆'.repeat(5-t.stars);
+    const el = document.createElement('div');
+    el.className = 'aura-card';
+    el.style.cssText = `box-shadow:0 0 28px ${t.glow}44,0 0 56px ${t.glow}22,inset 0 1px 0 rgba(255,255,255,0.05);border:1.5px solid ${t.color}55;animation-delay:${i*0.07}s`;
+    el.innerHTML = `
+      <div class="card-number">#${String(i+1).padStart(3,'0')}</div>
+      <div class="card-tier-badge" style="background:${t.bg}">${card.tier}</div>
+      <div class="card-aura-icon">
+        <div class="icon-ring" style="width:70px;height:70px;border-color:${t.color}55;animation-delay:0s"></div>
+        <div class="icon-ring" style="width:90px;height:90px;border-color:${t.color}33;animation-delay:0.4s"></div>
+        <span class="icon-emoji" style="filter:drop-shadow(0 0 18px ${t.glow})">${t.icon}</span>
+      </div>
+      <div class="card-aura-label" style="color:${t.color}">${t.label}</div>
+      <div class="card-stars" style="color:${t.color}99">${stars}</div>
+      <div class="card-divider" style="background:linear-gradient(90deg,transparent,${t.color},transparent)"></div>
+      <p class="card-quote">"${card.quote}"</p>
+      <div class="card-context">— ${card.context}</div>
+      <div class="card-stats">
+        <div class="stat-box"><span class="stat-val" style="color:${t.color}">${card.stats.conf}</span><span class="stat-lbl">Confidence</span></div>
+        <div class="stat-box"><span class="stat-val" style="color:${t.color}">${card.stats.deals}</span><span class="stat-lbl">Deals</span></div>
+        <div class="stat-box"><span class="stat-val" style="color:${t.color}">${card.stats.win}</span><span class="stat-lbl">Winning</span></div>
+      </div>
+      <div class="card-score-bar"><div class="card-score-fill" style="background:${t.bg}" data-bar="${card.bar}"></div></div>
+      <div class="card-cta">ABSORB AURA ▶</div>
+    `;
+    el.addEventListener('click', () => onCardClick(i, card, t, el));
+    grid.appendChild(el);
+    setTimeout(() => {
+      const fill = el.querySelector('.card-score-fill');
+      if (fill) fill.style.width = card.bar + '%';
+    }, 400 + i*80);
+  });
+}
+
+// ─── CARD CLICK ───
+const toastEl = document.getElementById('toast');
+let toastTimer;
+const TOASTS = [
+  'AURA ABSORBED +{n}!',
+  'TREMENDOUS ENERGY UNLOCKED',
+  'YOU ARE NOW WINNING',
+  'BEST AURA. EVERYONE SAYS SO.',
+  'TREMENDOUS. JUST TREMENDOUS.',
+  'AURA SCORE THROUGH THE ROOF!',
+  'NOBODY ABSORBS AURA LIKE YOU.',
+];
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+
+function onCardClick(i, card, tier, el) {
+  clickCounts[i] = (clickCounts[i]||0) + 1;
+  const gained = tier.score + clickCounts[i] * 111;
+  globalScore += gained;
+  document.getElementById('global-score').textContent = globalScore.toLocaleString();
+
+  lbData[i] = { name: card.tier+' CARD #'+(i+1), tier: card.tier, score: (lbData[i]?.score||0)+gained };
+  renderLB();
+
+  // flash
+  const origShadow = el.style.boxShadow;
+  el.style.boxShadow = `0 0 60px ${tier.glow}cc, 0 0 120px ${tier.glow}66`;
+  el.style.transform = 'scale(1.06)';
+  setTimeout(() => { el.style.boxShadow = origShadow; el.style.transform = ''; }, 280);
+
+  // burst
+  const r = el.getBoundingClientRect();
+  const cx = r.left + r.width/2, cy = r.top + r.height/2;
+  for (let k=0; k<14; k++) {
+    const a = (Math.PI*2/14)*k, sp = 2+Math.random()*5;
+    pts.push({ x:cx, y:cy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
+      r:2+Math.random()*3, op:1, hue:45, burst:true, life:50+Math.random()*30, speed:0 });
+  }
+
+  const msg = TOASTS[Math.floor(Math.random()*TOASTS.length)].replace('{n}', gained.toLocaleString());
+  showToast(msg);
+}
+
+// ─── LEADERBOARD ───
+function renderLB() {
+  const list = document.getElementById('lb-list');
+  const sorted = Object.values(lbData).sort((a,b)=>b.score-a.score).slice(0,5);
+  if (!sorted.length) {
+    list.innerHTML = '<div style="text-align:center;color:rgba(255,215,0,0.2);font-family:Cinzel,serif;font-size:11px;letter-spacing:3px;padding:30px">NO AURA ABSORBED YET — TAP A CARD</div>';
+    return;
+  }
+  const icons = ['🥇','🥈','🥉','4️⃣','5️⃣'];
+  list.innerHTML = sorted.map((d,r) => {
+    const t = TIERS[d.tier]||TIERS.UNCOMMON;
+    return `<div class="lb-row" style="animation-delay:${r*0.08}s">
+      <div class="lb-rank">${icons[r]}</div>
+      <div class="lb-name">${d.name}</div>
+      <div class="lb-pill" style="background:${t.bg}">${d.tier}</div>
+      <div class="lb-score">${d.score.toLocaleString()}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── INIT ───
+buildCards();
+renderLB();
+
+// count-up hero score
+let disp = 0, target = 8_432_911;
+const step = Math.ceil(target/120);
+const cnt = setInterval(() => {
+  disp = Math.min(disp+step, target);
+  document.getElementById('global-score').textContent = disp.toLocaleString();
+  if (disp >= target) clearInterval(cnt);
+}, 16);
+</script>
+</body>
+</html>
